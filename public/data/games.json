@@ -12,5 +12,12 @@
     "tagline": "Empty the house before the parking runs out. The previous tenant hasn’t left, and can hear you. Bring friends and a microphone.",
     "tags": ["Co-op", "1 to 6 players", "Voice chat"],
     "order": 2
+  },
+  {
+    "name": "nope-rope",
+    "title": "Nope Rope",
+    "tagline": "You’re a snake, and so are your friends. Slip out of your tanks and away before Keith notices you aren’t a draught excluder.",
+    "tags": ["Co-op", "1 to 6 players", "Voice chat", "Plays on phones"],
+    "order": 3
   }
 ]
