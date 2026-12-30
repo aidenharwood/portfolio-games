@@ -1,0 +1,64 @@
+# Builds a game's Docker image, pushes it, and tells the cluster to run it. Called from each game's
+# own repository: see "Add a game" in the README.
+name: Deploy a game
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: The game's key under `games` in portfolio-helm-website's values.yaml
+        type: string
+        required: true
+      yaml_path:
+        description: Where the image goes in values.yaml, if not the game's own entry
+        type: string
+        default: ""
+    secrets:
+      GH_PAT:
+        description: A token that can push to portfolio-helm-website
+        required: true
+
+env:
+  IMAGE_NAME: aidenharwood/portfolio/${{ inputs.name }}:${{ github.run_id }}-${{ github.run_number }}
+
+jobs:
+  image:
+    name: Build and push the image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: aidenharwood/portfolio-action-docker-build-push@v1
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          image_name: ${{ env.IMAGE_NAME }}
+
+  release:
+    name: Release it to the cluster
+    needs: image
+    runs-on: ubuntu-latest
+    env:
+      YAML_PATH: ${{ inputs.yaml_path || format('.games["{0}"].image', inputs.name) }}
+    steps:
+      # Setting the image of a game that isn't listed would create half an entry and break the chart
+      - name: Check the game is in values.yaml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/aidenharwood/portfolio-helm-website/contents/values.yaml -H 'Accept: application/vnd.github.raw' > values.yaml
+          if [ "$(yq "$YAML_PATH" values.yaml)" = null ]; then
+            echo "::error::Add $YAML_PATH to values.yaml in portfolio-helm-website, with the image ghcr.io/$IMAGE_NAME"
+            exit 1
+          fi
+      - uses: aidenharwood/portfolio-action-helm-update-image@v1
+        with:
+          target_repo: aidenharwood/portfolio-helm-website
+          repo_token: ${{ secrets.GH_PAT }}
+          registry: ghcr.io
+          image_name: ghcr.io/${{ env.IMAGE_NAME }}
+          yaml_file: values.yaml
+          yaml_path: ${{ env.YAML_PATH }}

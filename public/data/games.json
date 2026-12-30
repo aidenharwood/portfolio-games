@@ -1,0 +1,9 @@
+[
+  {
+    "name": "containment",
+    "title": "Containment Online",
+    "tagline": "A sci-fi MMO in a city built from voxels. Pick up a trade, take on contracts and fight through the floors below New Meridian.",
+    "tags": ["MMO", "Multiplayer", "Runs in your browser"],
+    "order": 1
+  }
+]

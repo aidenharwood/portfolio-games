@@ -1,0 +1,19 @@
+name: Deploy the portal
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy-game.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      name: games
+      yaml_path: .portal.image
+    secrets:
+      GH_PAT: ${{ secrets.GH_PAT }}

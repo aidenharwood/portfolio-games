@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Games by Aiden Harwood</title>
+    <meta name="description" content="Browser games by Aiden Harwood. Nothing to install." />
+    <meta name="theme-color" content="#f7b795" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1232" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="Games by Aiden Harwood" />
+    <meta property="og:description" content="Browser games. Nothing to install." />
+    <meta property="og:image" content="https://games.aidenharwood.uk/covers/containment.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="fetch" crossorigin href="/data/games.json" />
+  </head>
+  <body>
+    <header class="wrap">
+      <h1>Games</h1>
+      <a href="https://aidenharwood.uk">by Aiden Harwood</a>
+    </header>
+    <main id="games" aria-busy="true"></main>
+    <noscript><p class="wrap note">The games need JavaScript, and so does this list of them.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
