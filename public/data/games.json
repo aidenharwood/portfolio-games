@@ -26,5 +26,12 @@
     "tagline": "Draw your friends’ mugshots, lie about them under oath, and find out who really knows who.",
     "tags": ["Party game", "3 to 8 players", "Plays on phones"],
     "order": 4
+  },
+  {
+    "name": "spineless",
+    "title": "Spineless",
+    "tagline": "Your great-aunt has left you her tarantula. Keep it well, watch what it does, and write it down.",
+    "tags": ["Simulation", "Single player", "Plays on phones"],
+    "order": 5
   }
 ]
