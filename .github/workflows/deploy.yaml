@@ -13,7 +13,7 @@ jobs:
       contents: read
       packages: write
     with:
-      name: games
+      name: games-portal
       yaml_path: .portal.image
     secrets:
       GH_PAT: ${{ secrets.GH_PAT }}
