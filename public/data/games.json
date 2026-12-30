@@ -19,5 +19,12 @@
     "tagline": "You’re a snake, and so are your friends. Slip out of your tanks and away before Keith notices you aren’t a draught excluder.",
     "tags": ["Co-op", "1 to 6 players", "Voice chat", "Plays on phones"],
     "order": 3
+  },
+  {
+    "name": "thick-as-thieves",
+    "title": "Thick as Thieves",
+    "tagline": "Draw your friends’ mugshots, lie about them under oath, and find out who really knows who.",
+    "tags": ["Party game", "3 to 8 players", "Plays on phones"],
+    "order": 4
   }
 ]
