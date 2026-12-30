@@ -5,5 +5,12 @@
     "tagline": "A sci-fi MMO in a city built from voxels. Pick up a trade, take on contracts and fight through the floors below New Meridian.",
     "tags": ["MMO", "Multiplayer", "Runs in your browser"],
     "order": 1
+  },
+  {
+    "name": "sitting-tenant",
+    "title": "Sitting Tenant",
+    "tagline": "Empty the house before the parking runs out. The previous tenant hasn’t left, and can hear you. Bring friends and a microphone.",
+    "tags": ["Co-op", "1 to 6 players", "Voice chat"],
+    "order": 2
   }
 ]
