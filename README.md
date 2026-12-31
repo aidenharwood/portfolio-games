@@ -54,6 +54,8 @@ The pipeline commits the new image to portfolio-helm-website, and Argo CD does t
 
 It relies on the [Octo STS app](https://github.com/apps/octo-sts) being installed on portfolio-helm-website, and only there.
 
+The rest of the website can deploy the same way. A project with its own templates also passes `yaml_file` and `yaml_path`, which say where in the chart its image goes.
+
 ## Run the portal
 
 ```bash

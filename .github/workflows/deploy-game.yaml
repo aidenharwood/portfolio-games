@@ -1,16 +1,21 @@
 # Builds a game's Docker image, pushes it, and tells the cluster to run it. Called from each game's
-# own repository, which needs no secrets: see "Add a game" in the README.
+# own repository, which needs no secrets: see "Add a game" in the README. The rest of the website deploys
+# with it too, by saying which file in the chart its image goes in.
 name: Deploy a game
 
 on:
   workflow_call:
     inputs:
       name:
-        description: The game's address on the portal, and its key under `games` in portfolio-helm-website's values.yaml
+        description: The image's name. For a game, also its address and its key under `games` in portfolio-helm-website's values.yaml
         type: string
         required: true
+      yaml_file:
+        description: The file in portfolio-helm-website that the image goes in
+        type: string
+        default: values.yaml
       yaml_path:
-        description: Where the image goes in values.yaml, if not the game's own entry
+        description: Where the image goes in that file, if not the game's own entry
         type: string
         default: ""
 
@@ -85,9 +90,10 @@ jobs:
           token: ${{ steps.sts.outputs.token }}
           path: chart
 
-      - name: Put the image in values.yaml
+      - name: Put the image in the chart
         working-directory: chart
         env:
+          YAML_FILE: ${{ inputs.yaml_file }}
           YAML_PATH: ${{ inputs.yaml_path || format('.games["{0}"].image', inputs.name) }}
           GAME_FILE: ${{ github.workspace }}/game/game.yaml
         run: |
@@ -101,13 +107,13 @@ jobs:
             git reset -q --hard origin/main
 
             if [ -f "$GAME_FILE" ]; then
-              yq -i '.games[strenv(NAME)] = (load(strenv(GAME_FILE)) * {"image": strenv(IMAGE)})' values.yaml
-            elif [ "$(yq "$YAML_PATH" values.yaml)" = null ]; then
+              yq -i '.games[strenv(NAME)] = (load(strenv(GAME_FILE)) * {"image": strenv(IMAGE)})' "$YAML_FILE"
+            elif [ "$(yq "$YAML_PATH" "$YAML_FILE")" = null ]; then
               # Setting only the image would create half an entry and break the chart
               echo "::error::This game isn't on the portal yet. Add a game.yaml to its repository: see \"Add a game\" in portfolio-games."
               exit 1
             else
-              yq -i "$YAML_PATH = strenv(IMAGE)" values.yaml
+              yq -i "$YAML_PATH = strenv(IMAGE)" "$YAML_FILE"
             fi
 
             # Argo CD applies the whole chart or none of it, so one bad entry would hold up every game
