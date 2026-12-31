@@ -1,78 +1,96 @@
-/* Colours and type from aidenharwood.uk */
 :root {
-  color-scheme: light dark;
-  --ground: light-dark(#f7b795, #1c1232);
-  --ink: light-dark(#2b1733, #ffe9d2);
-  --void: #05060f;
-  --glow: #ffc24b;
-  --aubergine: #2b1733;
+  color-scheme: dark;
+  --accent: #b7fc57;
+  --line: #292b33;
+  --display: "Tektur Variable", system-ui, sans-serif;
 }
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; }
-
-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  background: var(--ground);
-  color: var(--ink);
-  font: 1.0625rem/1.55 "Onest Variable", "Segoe UI", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
+* { box-sizing: border-box; margin: 0 }
+body { background: #0c0d11; color: #fafafa; font: 1rem/1.5 "Onest Variable", sans-serif }
+.wrap { width: min(90%, 78rem); margin: auto }
+a { color: inherit; text-decoration: none }
+button { background: none; border: none; font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 3px solid white; outline-offset: 3px }
+svg { width: 1.2em; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+header { border-bottom: 1px solid var(--line) }
+.bar, .toolbar, h3 { display: flex; align-items: center; justify-content: space-between }
+.bar { min-height: 78px }
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; letter-spacing: -.035em }
+h1, .bar a, .label, .play, .controls, .filters, .toolbar h2 { display: flex; align-items: center; gap: .65rem }
+h1 { font-size: 1.5rem }
+h1 svg { width: 34px; color: var(--accent); stroke: none }
+.bar a { font-size: .925rem; color: #cccdd5; font-weight: 500 }
+.bar a:hover, .bar a svg, .label { color: var(--accent) }
+.feature, .card { overflow: hidden; border-radius: 20px; border: 1px solid var(--line) }
+.feature { position: relative; margin-top: 2rem; background: #151623 }
+.slide { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1fr) }
+.copy { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start }
+.copy.inactive { visibility: hidden }
+.copy .tags { margin-bottom: auto }
+img { width: 100%; height: 100%; object-fit: cover; display: block }
+.slide img, .slide::after { position: absolute; right: 0; top: 0; width: 78%; height: 100%; z-index: -2 }
+.slide::after {
+  content: ""; width: 100%; z-index: -1;
+  background: linear-gradient(90deg,#101119 22%,#101119ed 32%,#10111900 73%),
+              linear-gradient(transparent 55%,#080911a6);
 }
-
-h1, h2 {
-  font-family: "Tektur Variable", "Arial Narrow", system-ui, sans-serif;
-  font-weight: 700;
-  line-height: 1.08;
-  text-wrap: balance;
+.copy { padding: clamp(2rem,4vw,3.5rem); width: 58% }
+.label { text-transform: uppercase; font-size: .76rem; font-weight: 750; letter-spacing: .16em }
+.slide h2 { font-size: clamp(3rem,5vw,4.6rem); margin: 1.25rem 0 1rem; max-width: 11ch; line-height: .98; overflow-wrap: anywhere }
+p { color: #c8c9d2; text-wrap: pretty }
+.slide p { max-width: 27rem; font-size: 1.05rem }
+.tags { display: flex; gap: .45rem; flex-wrap: wrap; padding: 0; list-style: none; margin-top: 1.15rem }
+li, .count { border-radius: 6px; background: #ffffff0d; border: 1px solid #ffffff1a; color: #e0e0e8; font: 500 .78rem/1.5 "Onest Variable", sans-serif; padding: .22rem .55rem }
+.play { background: var(--accent); color: #10140a; width: fit-content; padding: .87rem 1.6rem; margin-top: 2rem; border-radius: 10px; font-weight: 750 }
+.play:hover { background: #ceff8f }
+.controls { position: absolute; max-width: 50%; flex-wrap: wrap; justify-content: end; right: 2rem; bottom: 2rem; gap: 0 }
+.round { margin-left: .65rem; display: grid; place-items: center; background: #0c0d11b8; border: 1px solid #ffffff55; width: 44px; height: 44px; border-radius: 50% }
+.round:hover { background: #24252d }
+.dot { padding: 17px 5px }
+.dot::after { content: ""; display: block; width: 9px; height: 9px; border-radius: 9px; background: #ffffff9c; box-shadow: 0 1px 4px #0006 }
+.dot[aria-current=true]::after { width: 26px; background: var(--accent) }
+.library, .note { margin: 3rem 0 5rem }
+.toolbar { gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem }
+.toolbar h2 { font-size: 2rem }
+.count { font-size: .9rem; letter-spacing: normal; color: #c4c4cd }
+.filters { gap: .4rem; flex-wrap: wrap }
+.filters button { padding: .56rem 1.1rem; border: 1px solid var(--line); border-radius: 2rem; color: #bfc0cb; font-weight: 550; font-size: .9rem }
+.filters button:hover { border-color: #747781 }
+.filters [aria-pressed=true] { background: var(--accent); color: #10140a; border-color: transparent }
+.grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem }
+.card { background: #16171d; border-radius: 15px }
+.card:hover, .card:focus-visible { border-color: var(--accent) }
+.art { aspect-ratio: 16/9; overflow: hidden; background: repeating-linear-gradient(135deg,#242631 0 16px,#20212b 16px 32px) }
+.details { padding: 1.35rem }
+h3 { font-size: 1.45rem; margin-bottom: .75rem }
+h3 svg { color: var(--accent); width: 1.3rem; flex-shrink: 0 }
+.details p { font-size: .94rem }
+@media (prefers-reduced-motion: no-preference) {
+  .card, .card img { transition: .25s ease }
+  .card:hover img { transform: scale(1.045) }
 }
-
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-
-.wrap { width: 100%; max-width: 85rem; margin-inline: auto; padding-inline: max(5vw, 1.125rem); }
-.note { padding-block: 3rem; font-size: 1.25rem; }
-
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; padding-block: 1rem; }
-header h1 { font-size: 1.75rem; }
-header a { padding-block: 0.5rem; color: inherit; font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-
-main { display: flex; flex: 1; flex-direction: column; }
-
-.game { position: relative; isolation: isolate; display: flex; align-items: end; overflow: hidden; background: var(--void); color: #fff; }
-.game img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.game::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#05060f00 15%, #05060fe6 62%); }
-.text p { margin-top: 0.75rem; max-width: 32em; text-wrap: pretty; }
-
-.tags { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.875rem; padding: 0; list-style: none; color: var(--glow); font-weight: 600; }
-
-.play {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 9rem;
-  min-height: 3rem;
-  margin-top: 1.375rem;
-  border-radius: 6px;
-  background: var(--glow);
-  color: var(--aubergine);
-  font-size: 1.125rem;
-  font-weight: 700;
-  text-decoration: none;
+@media (max-width: 980px) {
+  .grid { grid-template-columns: repeat(2,1fr) }
+  .copy { width: 67% }
+  .slide::after { background: linear-gradient(90deg,#101119 22%,#101119ce 50%,transparent), linear-gradient(transparent 50%,#080911ba) }
 }
-.play:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-
-/* The first game fills what the header leaves */
-.lead { flex: 1; min-height: min(80svh, 38rem); }
-.lead .text { padding-block: clamp(2rem, 5vw, 4rem); }
-.lead h2 { font-size: clamp(2.4rem, 5.5vw, 4.75rem); }
-.lead p { font-size: 1.1875rem; }
-.lead img { object-position: 62% 40%; }
-
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; padding-block: clamp(2rem, 5vw, 4rem); }
-.grid .game { min-height: 24rem; border-radius: 6px; }
-.grid .text { padding: 1.5rem; }
-.grid h2 { font-size: 1.75rem; }
-
-@media (min-width: 768px) {
-  .lead::after { background: linear-gradient(90deg, #05060ff5, #05060fd9 36%, #05060f00 68%); }
+@media (max-width: 740px) {
+  .bar { min-height: 64px }
+  h1 { font-size: 1.1rem; gap: .4rem }
+  h1 svg { width: 24px }
+  .bar a { font-size: .8rem; gap: .3rem }
+  .feature { margin-top: 1rem; border-radius: 15px }
+  .slide img { width: 100%; height: auto; aspect-ratio: 16/9 }
+  .slide { background: #12131b }
+  .slide::after { height: auto; aspect-ratio: 16/9; background: linear-gradient(transparent 35%,#12131b) }
+  .copy { width: 100%; padding: 44% 1.25rem 1.25rem }
+  .slide h2 { font-size: clamp(2rem,9vw,3rem); max-width: none; margin: .75rem 0 }
+  .slide p { font-size: .95rem }
+  .play { padding: .8rem 1rem; margin-top: 1.5rem }
+  .controls { right: 1rem; bottom: 1.45rem }
+  .dot { display: none }
+  .library { margin-top: 2rem }
+  .toolbar h2 { font-size: 1.65rem }
+  .filters button { font-size: .82rem; padding: .6rem clamp(.55rem,2.6vw,1rem) }
+  .toolbar { margin-bottom: 1rem }
+  .grid { grid-template-columns: 1fr }
 }
