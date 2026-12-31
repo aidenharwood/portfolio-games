@@ -12,8 +12,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     with:
       name: games-portal
       yaml_path: .portal.image
-    secrets:
-      GH_PAT: ${{ secrets.GH_PAT }}

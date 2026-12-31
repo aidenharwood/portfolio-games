@@ -1,12 +1,12 @@
 # Builds a game's Docker image, pushes it, and tells the cluster to run it. Called from each game's
-# own repository: see "Add a game" in the README.
+# own repository, which needs no secrets: see "Add a game" in the README.
 name: Deploy a game
 
 on:
   workflow_call:
     inputs:
       name:
-        description: The game's key under `games` in portfolio-helm-website's values.yaml
+        description: The game's address on the portal, and its key under `games` in portfolio-helm-website's values.yaml
         type: string
         required: true
       yaml_path:
@@ -15,10 +15,11 @@ on:
         default: ""
     secrets:
       GH_PAT:
-        description: A token that can push to portfolio-helm-website
-        required: true
+        description: No longer needed. Take it out of the caller and give the caller `id-token` write permission instead
+        required: false
 
 env:
+  NAME: ${{ inputs.name }}
   IMAGE_NAME: aidenharwood/portfolio/${{ inputs.name }}:${{ github.run_id }}-${{ github.run_number }}
 
 jobs:
@@ -30,6 +31,12 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Check the name
+        run: |
+          if ! [[ "$NAME" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
+            echo "::error::\"$NAME\" can't be a game's name. Use lowercase letters, numbers and hyphens."
+            exit 1
+          fi
       - uses: aidenharwood/portfolio-action-docker-build-push@v1
         with:
           registry: ghcr.io
@@ -41,24 +48,86 @@ jobs:
     name: Release it to the cluster
     needs: image
     runs-on: ubuntu-latest
+    # No `permissions` here on purpose, so the caller's apply. Asking for id-token would stop every game that
+    # still passes GH_PAT from starting. Once none do, ask for `contents: read` and `id-token: write`.
     env:
-      YAML_PATH: ${{ inputs.yaml_path || format('.games["{0}"].image', inputs.name) }}
+      HAS_PAT: ${{ secrets.GH_PAT != '' }}
     steps:
-      # Setting the image of a game that isn't listed would create half an entry and break the chart
-      - name: Check the game is in values.yaml
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # The cluster pulls without a login, and GitHub makes every new package private
+      - name: Check the cluster can pull the image
         run: |
-          gh api repos/aidenharwood/portfolio-helm-website/contents/values.yaml -H 'Accept: application/vnd.github.raw' > values.yaml
-          if [ "$(yq "$YAML_PATH" values.yaml)" = null ]; then
-            echo "::error::Add $YAML_PATH to values.yaml in portfolio-helm-website, with the image ghcr.io/$IMAGE_NAME"
+          package="${IMAGE_NAME%:*}"
+          pull_token=$(curl -s --retry 3 "https://ghcr.io/token?scope=repository:$package:pull" | jq -r '.token // empty')
+          if ! curl -sf --retry 3 -o /dev/null \
+            -H "Authorization: Bearer $pull_token" \
+            -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+            "https://ghcr.io/v2/$package/manifests/${IMAGE_NAME##*:}"; then
+            echo "::error::The cluster can't pull this image, most likely because its package is still private. Make it public at https://github.com/users/aidenharwood/packages/container/portfolio%2F$NAME/settings then re-run this job."
             exit 1
           fi
-      - uses: aidenharwood/portfolio-action-helm-update-image@v1
+
+      - name: Get the game's entry
+        uses: actions/checkout@v4
         with:
-          target_repo: aidenharwood/portfolio-helm-website
-          repo_token: ${{ secrets.GH_PAT }}
-          registry: ghcr.io
-          image_name: ghcr.io/${{ env.IMAGE_NAME }}
-          yaml_file: values.yaml
-          yaml_path: ${{ env.YAML_PATH }}
+          path: game
+          sparse-checkout: game.yaml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # Swaps this run's identity for a short-lived token. Who gets one is decided by
+      # .github/chainguard/deploy-game.sts.yaml in portfolio-helm-website.
+      - name: Get a token for portfolio-helm-website
+        id: sts
+        if: env.HAS_PAT != 'true'
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+        with:
+          scope: aidenharwood/portfolio-helm-website
+          identity: deploy-game
+
+      - uses: actions/checkout@v4
+        with:
+          repository: aidenharwood/portfolio-helm-website
+          ref: main
+          token: ${{ secrets.GH_PAT || steps.sts.outputs.token }}
+          path: chart
+
+      - name: Put the image in values.yaml
+        working-directory: chart
+        env:
+          YAML_PATH: ${{ inputs.yaml_path || format('.games["{0}"].image', inputs.name) }}
+          GAME_FILE: ${{ github.workspace }}/game/game.yaml
+        run: |
+          export IMAGE="ghcr.io/$IMAGE_NAME"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Another game can release at the same moment, so a refused push starts again from the newest commit
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+
+            if [ -f "$GAME_FILE" ]; then
+              yq -i '.games[strenv(NAME)] = (load(strenv(GAME_FILE)) * {"image": strenv(IMAGE)})' values.yaml
+            elif [ "$(yq "$YAML_PATH" values.yaml)" = null ]; then
+              # Setting only the image would create half an entry and break the chart
+              echo "::error::This game isn't on the portal yet. Add a game.yaml to its repository: see \"Add a game\" in portfolio-games."
+              exit 1
+            else
+              yq -i "$YAML_PATH = strenv(IMAGE)" values.yaml
+            fi
+
+            # Argo CD applies the whole chart or none of it, so one bad entry would hold up every game
+            helm template website . > /dev/null
+
+            if git diff --quiet; then
+              echo "$IMAGE is already released"
+              exit 0
+            fi
+            git commit -qam "[CI] Release $IMAGE"
+            if git push -q origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          echo "::error::Couldn't push to portfolio-helm-website after 5 tries."
+          exit 1
