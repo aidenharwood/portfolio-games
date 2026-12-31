@@ -13,10 +13,6 @@ on:
         description: Where the image goes in values.yaml, if not the game's own entry
         type: string
         default: ""
-    secrets:
-      GH_PAT:
-        description: No longer needed. Take it out of the caller and give the caller `id-token` write permission instead
-        required: false
 
 env:
   NAME: ${{ inputs.name }}
@@ -48,10 +44,9 @@ jobs:
     name: Release it to the cluster
     needs: image
     runs-on: ubuntu-latest
-    # No `permissions` here on purpose, so the caller's apply. Asking for id-token would stop every game that
-    # still passes GH_PAT from starting. Once none do, ask for `contents: read` and `id-token: write`.
-    env:
-      HAS_PAT: ${{ secrets.GH_PAT != '' }}
+    permissions:
+      contents: read
+      id-token: write # to prove to Octo STS which workflow this is
     steps:
       # The cluster pulls without a login, and GitHub makes every new package private
       - name: Check the cluster can pull the image
@@ -78,7 +73,6 @@ jobs:
       # .github/chainguard/deploy-game.sts.yaml in portfolio-helm-website.
       - name: Get a token for portfolio-helm-website
         id: sts
-        if: env.HAS_PAT != 'true'
         uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
         with:
           scope: aidenharwood/portfolio-helm-website
@@ -88,7 +82,7 @@ jobs:
         with:
           repository: aidenharwood/portfolio-helm-website
           ref: main
-          token: ${{ secrets.GH_PAT || steps.sts.outputs.token }}
+          token: ${{ steps.sts.outputs.token }}
           path: chart
 
       - name: Put the image in values.yaml
